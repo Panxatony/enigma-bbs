@@ -18,7 +18,11 @@ module.exports = class LoginServerModule extends ServerModule {
     }
 
     prepareClient(client, cb) {
-        if (client.user.isAuthenticated()) {
+        //  Skip applying the pre-login theme if the user is already authenticated,
+        //  or a real user has been loaded (e.g. SSH factor-1 complete but awaiting
+        //  2FA). Otherwise prepareClient() would clobber the user's saved theme
+        //  with theme.preLogin on the 'ready' event.
+        if (client.user.isAuthenticated() || client.user.userId > 0) {
             return cb(null);
         }
 
